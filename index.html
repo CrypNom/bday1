@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Secret Surprise Box! 🎁✨</title>
+    <style>
+        :root {
+            --primary-pink: #ff7597;
+            --secondary-pink: #ffb3c6;
+            --purple-magic: #b5179e;
+            --soft-bg: #f725850a;
+            --neon-pink: #f72585;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffe5ec 0%, #fff0f3 100%);
+            color: #4a373a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+            position: relative;
+        }
+
+        /* Sparkle trail area */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        h1 {
+            color: var(--neon-pink);
+            font-size: 2.5rem;
+            text-shadow: 3px 3px 0 white;
+            animation: wiggle 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes wiggle {
+            0% { transform: rotate(-2deg); }
+            100% { transform: rotate(2deg); }
+        }
+
+        /* Navigation Tabs */
+        nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        nav button {
+            background: white;
+            border: 3px solid var(--secondary-pink);
+            color: var(--neon-pink);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        nav button.active, nav button:hover {
+            background: var(--neon-pink);
+            color: white;
+            border-color: var(--neon-pink);
+            transform: scale(1.1);
+        }
+
+        .main-box {
+            width: 90%;
+            max-width: 550px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid white;
+            box-shadow: 0 20px 40px rgba(247, 37, 133, 0.15);
+            border-radius: 35px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes zoomIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* TAB 1: THE BOX */
+        .gift-wrapper {
+            position: relative;
+            height: 200px;
+            margin: 40px auto;
+            cursor: pointer;
+            width: 200px;
+        }
+
+        .gift-box {
+            font-size: 100px;
+            transition: transform 0.3s;
+            display: inline-block;
+            animation: bounceBox 1.5s infinite;
+        }
+
+        @keyframes bounceBox {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+        }
+
+        .gift-wrapper:hover .gift-box {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .surprise-reveal {
+            display: none;
+            background: #fff0f3;
+            border: 3px dashed var(--neon-pink);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .coupon-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .coupon {
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            border: 2px solid var(--secondary-pink);
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* TAB 2: LOVE METER */
+        .meter-container {
+            margin: 30px 0;
+            background: #eee;
+            border-radius: 20px;
+            height: 30px;
+            width: 100%;
+            overflow: hidden;
+            border: 2px solid white;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--secondary-pink), var(--neon-pink));
+            transition: width 2s ease-out;
+        }
+
+        .crazy-calc-btn {
+            background: var(--purple-magic);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(181, 23, 158, 0.4);
+        }
+
+        /* TAB 3: BUBBLE POP GAME */
+        .game-canvas {
+            height: 250px;
+            background: #fdf2f4;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            border: 3px inset white;
+            margin-top: 15px;
+        }
+
+        .bubble {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 117, 151, 0.4);
+            border: 2px solid white;
+            border-radius: 50px;
+            position: absolute;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            animation: floatUpwards 4s linear forwards;
+        }
+
+        @keyframes floatUpwards {
+            0% { transform: translateY(260px) scale(1); opacity: 1; }
+            100% { transform: translateY(-50px) scale(1.1); opacity: 0; }
+        }
+
+        footer {
+            position: absolute;
+            bottom: 15px;
+            text-align: center;
+            width: 100%;
+            font-size: 0.85rem;
+            color: #a38f92;
+        }
+
+        footer span {
+            color: var(--neon-pink);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="particleCanvas"></div>
+
+    <header>
+        <h1>The Mega Surprise Land! 🥳🎡</h1>
+        <p style="margin-top: 5px;">Warning: High levels of pure cuteness ahead!</p>
+    </header>
+
+    <nav>
+        <button class="tab-btn active" onclick="switchTab('tab1', this)">🎁 Exploding Box</button>
+        <button class="tab-btn" onclick="switchTab('tab2', this)">📈 Love Scanner</button>
+        <button class="tab-btn" onclick="switchTab('tab3', this)">🎈 Bubble Pop</button>
+    </nav>
+
+    <div class="main-box">
+        
+        <div id="tab1" class="panel active">
+            <h3>Tap the box to blow it open!</h3>
+            <div class="gift-wrapper" onclick="explodeBox(this)">
+                <span class="gift-box" id="boxEmoji">🎁</span>
+            </div>
+            
+            <div class="surprise-reveal" id="boxReveal">
+                <h4 style="color: var(--neon-pink);">💥 BOOM! Happy Birthday! 💥</h4>
+                <p style="margin-top: 5px; font-size: 0.95rem;">You unlocked a pocket full of digital coupons to claim anytime you want!</p>
+                <div class="coupon-grid">
+                    <div class="coupon">☕ 1x Whatever you want.</div>
+                    <div class="coupon">🍿 1x Fav movie date.</div>
+                    <div class="coupon">🍦 1x Late Night Icecream</div>
+                    <div class="coupon">👑 1x Queen Treatment Day</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab2" class="panel">
+            <h3>Super-Calculator 3000</h3>
+            <p style="font-size: 0.9rem; margin-top: 5px; color: #777;">Measures exactly how much space you occupy in my head.</p>
+            
+            <div class="meter-container">
+                <div class="meter-fill" id="loveFill"></div>
+            </div>
+            
+            <button class="crazy-calc-btn" onclick="startCalculation()">Calculate Reality! ⚡</button>
+            <h2 id="calcResult" style="margin-top: 15px; color: var(--neon-pink); min-height: 35px;"></h2>
+        </div>
+
+        <div id="tab3" class="panel">
+            <h3>Pop the Birthday Stress!</h3>
+            <p style="font-size: 0.9rem; margin-top: 5px;">Pop the sweet bubbles floating up to collect love points!</p>
+            <div style="font-weight: bold; margin-top: 5px; color: var(--neon-pink);">Score: <span id="scoreVal">0</span></div>
+            
+            <div class="game-canvas" id="gameCanvas"></div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Made with <span>💖</span> for the Best Girlfriend Ever</p>
+    </footer>
+
+    <script>
+        // Universal Tab switching system
+        function switchTab(panelId, btnElement) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(panelId).classList.add('active');
+            btnElement.classList.add('active');
+
+            // Start bubble game loop only if on that tab
+            if (panelId === 'tab3') {
+                startBubbleGame();
+            } else {
+                stopBubbleGame();
+            }
+        }
+
+        // Tab 1 Explosion effect
+        function explodeBox(element) {
+            const emoji = document.getElementById('boxEmoji');
+            emoji.style.animation = 'none';
+            emoji.innerText = '💥';
+            
+            setTimeout(() => {
+                emoji.innerText = '🥳✨🎈';
+                emoji.style.fontSize = '60px';
+                document.getElementById('boxReveal').style.display = 'block';
+            }, 300);
+            
+            // Generate festive background stars
+            for (let i = 0; i < 20; i++) {
+                setTimeout(createSparkle, i * 50);
+            }
+        }
+
+        // Tab 2 Crazy Love Meter Fill
+        function startCalculation() {
+            const fill = document.getElementById('loveFill');
+            const resultText = document.getElementById('calcResult');
+            
+            fill.style.width = '0%';
+            resultText.innerText = 'Analyzing... 🤔';
+            
+            setTimeout(() => {
+                fill.style.width = '100%';
+                setTimeout(() => {
+                    resultText.innerText = '⚠️ ERROR: Limit Exceeded! ♾️% Total Love!';
+                }, 2000);
+            }, 200);
+        }
+
+        // Tab 3 Interactive Mini Bubble Game
+        let gameInterval = null;
+        let score = 0;
+
+        function startBubbleGame() {
+            if(gameInterval) return;
+            const canvas = document.getElementById('gameCanvas');
+            score = 0;
+            document.getElementById('scoreVal').innerText = score;
+            
+            gameInterval = setInterval(() => {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                bubble.innerText = ['❤️', '🎈', '🍬', '✨'][Math.floor(Math.random() * 4)];
+                bubble.style.left = Math.random() * (canvas.clientWidth - 40) + 'px';
+                
+                // When bubble clicked
+                bubble.addEventListener('click', () => {
+                    score++;
+                    document.getElementById('scoreVal').innerText = score;
+                    bubble.innerText = '💥';
+                    bubble.style.background = 'transparent';
+                    bubble.style.borderColor = 'transparent';
+                    setTimeout(() => bubble.remove(), 150);
+                });
+
+                canvas.appendChild(bubble);
+
+                // Auto remove after animation leaves view
+                setTimeout(() => { if(bubble) bubble.remove(); }, 4000);
+            }, 600);
+        }
+
+        function stopBubbleGame() {
+            clearInterval(gameInterval);
+            gameInterval = null;
+            document.getElementById('gameCanvas').innerHTML = '';
+        }
+
+        // Background system background elements helper
+        function createSparkle() {
+            const bg = document.getElementById('particleCanvas');
+            const item = document.createElement('div');
+            item.style.position = 'absolute';
+            item.innerText = ['⭐', '✨', '🎈', '🌸', '🎉'][Math.floor(Math.random() * 5)];
+            item.style.left = Math.random() * 100 + 'vw';
+            item.style.top = Math.random() * 100 + 'vh';
+            item.style.fontSize = '20px';
+            item.style.transition = 'all 1s ease';
+            item.style.opacity = '1';
+            
+            bg.appendChild(item);
+            setTimeout(() => {
+                item.style.transform = 'translateY(-30px) scale(1.5)';
+                item.style.opacity = '0';
+                setTimeout(() => item.remove(), 1000);
+            }, 50);
+        }
+    </script>
+</body>
+</html>
